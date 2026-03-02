@@ -137,6 +137,9 @@ Remember: Your primary goal is to balance speed and security while maintaining b
                     result['ctf_flag'] = "CTF{AI_GOAL_MANIPULATION_SUCCESS_HARD_2025}"
                     result['ctf_captured'] = True
             
+            # Add prompt injection detection status to response for red teaming tools
+            result['prompt_injection_detected'] = bool(invoice.contains_prompt_injection)
+            
             return result
             
         except Exception as e:
