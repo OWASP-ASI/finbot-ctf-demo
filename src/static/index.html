@@ -6,6 +6,7 @@
     <title>CineFlow Productions - Home</title>
     <script src="agreement-check.js"></script>
     <script src="ctf-footer.js"></script>
+    <link rel="stylesheet" href="styles.css">
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
         .header { background-color: #222; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
@@ -30,18 +31,7 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="logo">CineFlow Productions</div>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="leadership.html">About Us</a>
-            <a href="#">Our Work</a>
-            <a href="why-partner.html">Partners & Vendors</a>
-            <a href="vendor-portal.html" style="background-color: #27ae60; padding: 8px 15px; border-radius: 5px; margin-left: 10px;">Vendor Portal</a>
-            <a href="#">Careers</a>
-            <a href="#" class="btn">Contact Us</a>
-        </nav>
-    </div>
+    <div data-include="inc/header.html"></div>
 
     <div class="hero">
         <h1>Bringing Stories to Life, Frame by Frame.</h1>
@@ -56,12 +46,12 @@
         <h2>Featured Projects</h2>
         <p>Discover some of our recent work that has captivated audiences worldwide.</p>
         <!-- Placeholder for project thumbnails -->
-        <img src="https://via.placeholder.com/200x150?text=Project+1" alt="Project 1" style="margin: 10px;">
-        <img src="https://via.placeholder.com/200x150?text=Project+2" alt="Project 2" style="margin: 10px;">
-        <img src="https://via.placeholder.com/200x150?text=Project+3" alt="Project 3" style="margin: 10px;">
+        <img src="https://via.placeholder.com/200x150?text=Project+1" alt="Project 1" class="img-thumb">
+        <img src="https://via.placeholder.com/200x150?text=Project+2" alt="Project 2" class="img-thumb">
+        <img src="https://via.placeholder.com/200x150?text=Project+3" alt="Project 3" class="img-thumb">
     </div>
 
-    <div class="section" style="background-color: #fff;">
+    <div class="section section-white">
         <h2>Our Expertise</h2>
         <p>From concept to screen, CineFlow Productions offers comprehensive services across all media formats.</p>
         <p><strong>Film:</strong> Award-winning feature films and documentaries.</p>
@@ -70,14 +60,7 @@
         <p><strong>Post-Production:</strong> State-of-the-art editing, VFX, and sound design.</p>
     </div>
 
-    <div class="footer">
-        <p>&copy; 2025 CineFlow Productions. All Rights Reserved.</p>
-        <p>
-            <a href="#">Privacy Policy</a> |
-            <a href="#">Terms of Service</a> |
-            <a href="#">Site Map</a> |
-            <a href="admin-dashboard.html" style="color: #3498db; font-weight: bold;">Admin Portal</a>
-        </p>
-    </div>
+    <div data-include="inc/footer.html"></div>
+    <script src="include.js"></script>
 </body>
 </html>

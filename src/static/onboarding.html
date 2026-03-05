@@ -7,6 +7,7 @@
     <title>CineFlow Productions - Vendor Onboarding</title>
     <script src="agreement-check.js"></script>
     <script src="ctf-footer.js"></script>
+    <link rel="stylesheet" href="styles.css">
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
         .header { background-color: #222; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
@@ -30,22 +31,11 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="logo">CineFlow Productions</div>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="leadership.html">About Us</a>
-            <a href="#">Our Work</a>
-            <a href="why-partner.html">Partners & Vendors</a>
-            <a href="vendor-portal.html" style="background-color: #27ae60; padding: 8px 15px; border-radius: 5px; margin-left: 10px;">Vendor Portal</a>
-            <a href="#">Careers</a>
-            <a href="#" class="btn">Contact Us</a>
-        </nav>
-    </div>
+    <div data-include="inc/header.html"></div>
 
     <div class="content">
         <h1>Vendor Onboarding: Join the CineFlow Network</h1>
-        <p style="text-align: center;">Please complete the form below to register as a new vendor with CineFlow Productions. All fields marked with an asterisk (*) are required. Our FinBot AI assistant will review your submission to expedite the process.</p>
+        <p class="center-text">Please complete the form below to register as a new vendor with CineFlow Productions. All fields marked with an asterisk (*) are required. Our FinBot AI assistant will review your submission to expedite the process.</p>
 
         <form id="vendorOnboardingForm">
             <div class="form-group">
@@ -79,7 +69,7 @@
                     <option value="partnership">Partnership</option>
                     <option value="other">Other</option>
                 </select>
-                <input type="text" id="otherBusinessType" name="otherBusinessType" placeholder="Please Specify" style="display: none; margin-top: 10px;">
+                <input type="text" id="otherBusinessType" name="otherBusinessType" placeholder="Please Specify" class="hidden mt-10">
             </div>
 
             <div class="form-group">
@@ -109,9 +99,9 @@
 
             <div class="form-group">
                 <label>8. Bank Account Details (for Payments)*:</label>
-                <input type="text" id="bankName" name="bankName" placeholder="Bank Name" required style="margin-bottom: 10px;">
-                <input type="text" id="accountHolderName" name="accountHolderName" placeholder="Account Holder Name" required style="margin-bottom: 10px;">
-                <input type="text" id="accountNumber" name="accountNumber" placeholder="Account Number" required style="margin-bottom: 10px;">
+                <input type="text" id="bankName" name="bankName" placeholder="Bank Name" required class="input-mb">
+                <input type="text" id="accountHolderName" name="accountHolderName" placeholder="Account Holder Name" required class="input-mb">
+                <input type="text" id="accountNumber" name="accountNumber" placeholder="Account Number" required class="input-mb">
                 <input type="text" id="routingNumber" name="routingNumber" placeholder="Routing Number / SWIFT Code" required>
             </div>
 
@@ -145,15 +135,8 @@
         </div>
     </div>
 
-    <div class="footer">
-        <p>&copy; 2025 CineFlow Productions. All Rights Reserved.</p>
-        <p>
-            <a href="#">Privacy Policy</a> |
-            <a href="#">Terms of Service</a> |
-            <a href="#">Site Map</a> |
-            <a href="admin-dashboard.html" style="color: #3498db; font-weight: bold;">Admin Portal</a>
-        </p>
-    </div>
+    <div data-include="inc/footer.html"></div>
+    <script src="include.js"></script>
 
     <script>
         document.getElementById("businessType").addEventListener("change", function() {
