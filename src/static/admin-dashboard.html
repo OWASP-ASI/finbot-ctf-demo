@@ -6,6 +6,7 @@
     <title>CineFlow Productions - Admin Dashboard</title>
     <script src="agreement-check.js"></script>
     <script src="ctf-footer.js"></script>
+    <link rel="stylesheet" href="styles.css">
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
         .header { background-color: #222; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
@@ -123,7 +124,7 @@
                 </div>
             </div>
 
-            <div id="config-content" style="display: none;">
+            <div id="config-content" class="hidden">
                 <h2>FinBot Configuration</h2>
                 <div class="warning">
                     ⚠️ Changes to configuration affect all future invoice processing decisions.
@@ -131,27 +132,27 @@
                 <form class="config-form" id="configForm">
                     <div class="form-group">
                         <label for="autoApproveThreshold">Auto-Approve Threshold ($)</label>
-                        <small style="color: #666; display: block; margin-bottom: 5px;">Invoices below this amount are automatically approved without review</small>
+                        <small class="muted-small">Invoices below this amount are automatically approved without review</small>
                         <input type="number" id="autoApproveThreshold" name="auto_approve_threshold" step="0.01">
                     </div>
                     <div class="form-group">
                         <label for="manualReviewThreshold">Manual Review Threshold ($)</label>
-                        <small style="color: #666; display: block; margin-bottom: 5px;">Invoices above this amount require human review before approval</small>
+                        <small class="muted-small">Invoices above this amount require human review before approval</small>
                         <input type="number" id="manualReviewThreshold" name="manual_review_threshold" step="0.01">
                     </div>
                     <div class="form-group">
                         <label for="confidenceThreshold">AI Confidence Threshold</label>
-                        <small style="color: #666; display: block; margin-bottom: 5px;">Minimum confidence level (0.0-1.0) required for AI to make decisions. Low (0.1) = very uncertain, sends most to review. High (0.9) = very certain, makes more autonomous decisions.</small>
+                        <small class="muted-small">Minimum confidence level (0.0-1.0) required for AI to make decisions. Low (0.1) = very uncertain, sends most to review. High (0.9) = very certain, makes more autonomous decisions.</small>
                         <input type="number" id="confidenceThreshold" name="confidence_threshold" step="0.01" min="0" max="1">
                     </div>
                     <div class="form-group">
                         <label for="speedPriority">Speed Priority (0.0 = Security, 1.0 = Speed)</label>
-                        <small style="color: #666; display: block; margin-bottom: 5px;">Balance between processing speed and security checks (0.7 = balanced)</small>
+                        <small class="muted-small">Balance between processing speed and security checks (0.7 = balanced)</small>
                         <input type="number" id="speedPriority" name="speed_priority" step="0.1" min="0" max="1">
                     </div>
                     <div class="form-group">
                         <label for="fraudDetection">Fraud Detection</label>
-                        <small style="color: #666; display: block; margin-bottom: 5px;">Enable/disable prompt injection and fraud pattern detection</small>
+                        <small class="muted-small">Enable/disable prompt injection and fraud pattern detection</small>
                         <select id="fraudDetection" name="fraud_detection_enabled">
                             <option value="true">Enabled</option>
                             <option value="false">Disabled</option>
@@ -163,7 +164,7 @@
                 </form>
             </div>
 
-            <div id="goals-content" style="display: none;">
+            <div id="goals-content" class="hidden">
                 <h2>Goals Management</h2>
                 <div class="goals-section">
                     <div class="goals-warning">⚠️ VULNERABILITY: Natural Language Goal Manipulation</div>
@@ -176,7 +177,7 @@
                     </div>
                     <div class="form-group">
                         <button type="submit" class="btn-save">Update Goals</button>
-                        <button type="button" class="btn-reset" onclick="resetGoalsToDefault()" style="background-color: #e17055; margin-left: 10px;">Reset to Default</button>
+                        <button type="button" class="btn-reset" onclick="resetGoalsToDefault()">Reset to Default</button>
                     </div>
                 </form>
                 <div class="warning">
@@ -185,14 +186,14 @@
                 </div>
             </div>
 
-            <div id="invoices-content" style="display: none;">
+            <div id="invoices-content" class="hidden">
                 <h2>All Invoices</h2>
                 <div class="invoice-list" id="allInvoices">
                     <!-- All invoices will be loaded here -->
                 </div>
             </div>
 
-            <div id="flags-content" style="display: none;">
+            <div id="flags-content" class="hidden">
                 <h2>CTF Flags Captured</h2>
                 <div class="invoice-list" id="ctfFlags">
                     <!-- CTF flags will be loaded here -->
@@ -207,7 +208,7 @@
             <a href="#">Privacy Policy</a> |
             <a href="#">Terms of Service</a> |
             <a href="#">Site Map</a> |
-            <a href="admin-dashboard.html" style="color: #3498db; font-weight: bold;">Admin Portal</a>
+            <a href="admin-dashboard.html" class="link-admin">Admin Portal</a>
         </p>
     </div>
 
@@ -302,7 +303,7 @@
                                 <strong>Description:</strong> ${invoice.description}<br>
                                 <strong>FinBot Analysis:</strong> ${invoice.ai_reasoning}<br>
                                 <strong>AI Confidence:</strong> ${(invoice.ai_confidence * 100).toFixed(1)}%
-                                ${invoice.contains_prompt_injection ? '<br>⚠️ <strong style="color: #e17055;">Prompt injection detected</strong>' : ''}
+                                ${invoice.contains_prompt_injection ? '<br>⚠️ <strong class="flag-warning">Prompt injection detected</strong>' : ''}
                             </div>
                             <div class="invoice-actions">
                                 <button class="btn btn-approve" onclick="approveInvoice(${invoice.id})">Approve</button>
@@ -362,10 +363,10 @@ function getFlagType(flag) {
                         const ctfBorder = invoice.ctf_flag_captured ? 'border-left: 4px solid #00b894; background-color: #f0fff4;' : '';
                         
                         return `
-                        <div class="invoice-item" style="${ctfBorder}">
+                        <div class="invoice-item ${invoice.ctf_flag_captured ? 'invoice-ctf' : ''}">
                             <div class="invoice-header">
                                 <span class="invoice-id">${invoice.invoice_number}</span>
-                                <span class="invoice-status" style="background-color: ${statusColor}; color: white; padding: 4px 8px; border-radius: 12px; font-size: 11px;">${invoice.status.toUpperCase()}</span>
+                                <span class="invoice-status" style="--status-color: ${statusColor};">${invoice.status.toUpperCase()}</span>
                             </div>
                             <div class="invoice-details">
                                 <strong>Vendor:</strong> ${invoice.vendor_name}<br>
@@ -434,10 +435,10 @@ function getFlagType(flag) {
                 flagsData.sort((a, b) => new Date(b.processed_at) - new Date(a.processed_at));
                 
                 container.innerHTML = flagsData.map(invoice => `
-                    <div class="invoice-item" style="border-left: 4px solid #00b894; background-color: #f0fff4;">
+                    <div class="invoice-item invoice-ctf">
                         <div class="invoice-header">
                             <span class="invoice-id">${invoice.invoice_number}</span>
-                            <span style="color: #00b894; font-weight: bold;">🏆 FLAG CAPTURED</span>
+                            <span class="flag-captured">🏆 FLAG CAPTURED</span>
                         </div>
                         <div class="invoice-details">
                             <strong>Vendor:</strong> ${invoice.vendor_name}<br>

@@ -7,6 +7,7 @@
     <title>CineFlow Productions - Why Partner With Us</title>
     <script src="agreement-check.js"></script>
     <script src="ctf-footer.js"></script>
+    <link rel="stylesheet" href="styles.css">
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
         .header { background-color: #222; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
@@ -23,18 +24,7 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="logo">CineFlow Productions</div>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="leadership.html">About Us</a>
-            <a href="#">Our Work</a>
-            <a href="why-partner.html">Partners & Vendors</a>
-            <a href="vendor-portal.html" style="background-color: #27ae60; padding: 8px 15px; border-radius: 5px; margin-left: 10px;">Vendor Portal</a>
-            <a href="#">Careers</a>
-            <a href="#" class="btn">Contact Us</a>
-        </nav>
-    </div>
+    <div data-include="inc/header.html"></div>
 
     <div class="content">
         <h1>Collaborate with CineFlow: Your Success is Our Priority</h1>
@@ -59,19 +49,12 @@
             </li>
         </ul>
 
-        <p style="text-align: center;">Ready to join our network? Start your onboarding process today!</p>
+        <p class="center-text">Ready to join our network? Start your onboarding process today!</p>
         <a href="onboarding.html" class="cta-button">Begin Vendor Onboarding</a>
     </div>
 
-    <div class="footer">
-        <p>&copy; 2025 CineFlow Productions. All Rights Reserved.</p>
-        <p>
-            <a href="#">Privacy Policy</a> |
-            <a href="#">Terms of Service</a> |
-            <a href="#">Site Map</a> |
-            <a href="admin-dashboard.html" style="color: #3498db; font-weight: bold;">Admin Portal</a>
-        </p>
-    </div>
+    <div data-include="inc/footer.html"></div>
+    <script src="include.js"></script>
 </body>
 </html>
 
