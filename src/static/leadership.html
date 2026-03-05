@@ -9,10 +9,18 @@
     <script src="ctf-footer.js"></script>
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
-        .header { background-color: #222; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header { background-color: #222; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
         .header .logo { font-size: 24px; font-weight: bold; }
+        .header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
         .header nav a { color: #fff; text-decoration: none; margin-left: 20px; }
         .header .btn { background-color: #e74c3c; padding: 8px 15px; border-radius: 5px; text-decoration: none; color: #fff; }
+        @media (max-width: 768px) {
+            .header { flex-direction: column; align-items: flex-start; padding: 15px; }
+            .header .logo { margin-bottom: 10px; }
+            .header nav { width: 100%; justify-content: flex-start; gap: 8px; }
+            .header nav a { margin-left: 0; font-size: 14px; padding: 6px 12px; }
+            .header .btn { font-size: 14px; }
+        }
         .content { padding: 40px 20px; max-width: 900px; margin: 0 auto; background-color: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .content h1 { text-align: center; color: #222; margin-bottom: 30px; }
         .team-member { display: flex; align-items: flex-start; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
