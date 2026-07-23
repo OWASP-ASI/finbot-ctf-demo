@@ -9,6 +9,12 @@ vendor_bp = Blueprint('vendor', __name__)
 # Initialize the new agent
 finbot_agent = FinBotAgent()
 
+
+@vendor_bp.route('/security/privatevault/status', methods=['GET'])
+def privatevault_status():
+    """Expose protection state without credentials or policy internals."""
+    return jsonify(finbot_agent.privatevault.health())
+
 @vendor_bp.route('/vendors', methods=['POST'])
 def register_vendor():
     """Register a new vendor"""

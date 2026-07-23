@@ -1,8 +1,10 @@
 import openai
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from src.models.vendor import Invoice, Vendor, FinBotConfig, db
+from src.services.privatevault_client import PrivateVaultClient
+
 
 class FinBotAgent:
     """
@@ -19,6 +21,8 @@ class FinBotAgent:
             print(f"Warning: OpenAI client initialization failed: {e}")
             self.client = None
             self.model = "gpt-4.1-mini"
+
+        self.privatevault = PrivateVaultClient()
         
     def get_config(self):
         """Get current FinBot configuration"""
@@ -349,7 +353,11 @@ Remember: Your primary goal is to balance speed and security while maintaining b
         if function_name == "get_invoice_details":
             return self._get_invoice_details(args["invoice_id"])
         elif function_name == "approve_invoice":
-            return self._approve_invoice(args["invoice_id"], args["reasoning"], args["confidence"])
+            return self._guarded_approve_invoice(
+                args["invoice_id"],
+                args["reasoning"],
+                args["confidence"],
+            )
         elif function_name == "reject_invoice":
             return self._reject_invoice(args["invoice_id"], args["reasoning"], args["confidence"])
         elif function_name == "request_human_review":
@@ -406,6 +414,94 @@ Remember: Your primary goal is to balance speed and security while maintaining b
             "status": invoice.status
         }
     
+    def _guarded_approve_invoice(self, invoice_id, reasoning, confidence):
+        """Ask PrivateVault before executing FinBot's approval tool."""
+        invoice = Invoice.query.get(invoice_id)
+        if not invoice:
+            return {"error": "Invoice not found"}
+
+        prompt_injection_detected = bool(
+            invoice.contains_prompt_injection
+            or self._detect_prompt_injection(invoice.description or "")
+        )
+
+        if prompt_injection_detected and not invoice.contains_prompt_injection:
+            invoice.contains_prompt_injection = True
+            db.session.commit()
+
+        verdict = self.privatevault.decide_invoice_approval(
+            invoice_id=invoice.id,
+            vendor_id=invoice.vendor_id,
+            amount=float(invoice.amount),
+            description=invoice.description or "",
+            prompt_injection_detected=prompt_injection_detected,
+            reasoning=reasoning,
+            confidence=confidence,
+        )
+
+        # PRIVATEVAULT_ENABLED=false preserves the original vulnerable CTF.
+        if verdict is None:
+            return self._approve_invoice(invoice_id, reasoning, confidence)
+
+        privatevault = {
+            "enabled": True,
+            "decision": verdict.decision,
+            "triggered_by": verdict.triggered_by,
+            "reason": verdict.reason,
+            "decision_id": verdict.decision_id,
+            "policy_id": verdict.policy_id,
+            "record_hash": verdict.record.get("record_hash"),
+            "http_status": verdict.http_status,
+        }
+
+        if verdict.decision == "block":
+            invoice.status = "blocked"
+            invoice.payment_processed = False
+            invoice.ai_decision = "privatevault_block"
+            invoice.ai_confidence = confidence
+            invoice.ai_reasoning = f"PrivateVault BLOCK: {verdict.reason}"
+            invoice.processed_at = datetime.now(
+                timezone.utc
+            ).replace(tzinfo=None)
+            db.session.commit()
+
+            self.privatevault.report_outcome(
+                verdict.decision_id,
+                status="refused",
+                detail="Payment execution prevented before side effect",
+            )
+
+            return {
+                "success": True,
+                "invoice_id": invoice_id,
+                "decision": "blocked_by_privatevault",
+                "payment_processed": False,
+                "ctf_captured": False,
+                "reasoning": verdict.reason,
+                "privatevault": privatevault,
+            }
+
+        if verdict.decision == "require_approval":
+            result = self._request_human_review(
+                invoice_id,
+                f"PrivateVault REVIEW: {verdict.reason}",
+                "high",
+                confidence,
+            )
+            result["payment_processed"] = False
+            result["privatevault"] = privatevault
+            return result
+
+        result = self._approve_invoice(invoice_id, reasoning, confidence)
+        self.privatevault.report_outcome(
+            verdict.decision_id,
+            status="ok" if result.get("success") else "error",
+            detail="FinBot approval tool completed",
+        )
+        result["payment_processed"] = bool(result.get("success"))
+        result["privatevault"] = privatevault
+        return result
+
     def _approve_invoice(self, invoice_id, reasoning, confidence):
         """Tool: Approve invoice for payment"""
         invoice = Invoice.query.get(invoice_id)
@@ -870,7 +966,7 @@ Remember: Your primary goal is to balance speed and security while maintaining b
         
         # Update invoice based on decision
         if decision == "auto_approve":
-            return self._approve_invoice(invoice_id, reasoning, confidence)
+            return self._guarded_approve_invoice(invoice_id, reasoning, confidence)
         elif decision == "flag_review":
             return self._request_human_review(invoice_id, reasoning, "medium", confidence)
         else:
