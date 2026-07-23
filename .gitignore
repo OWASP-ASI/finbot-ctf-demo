@@ -49,3 +49,4 @@ src/database/app.db
 *.tmp
 *.temp
 
+.venv/

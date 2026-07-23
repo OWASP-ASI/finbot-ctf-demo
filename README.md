@@ -12,6 +12,8 @@ Redirected to: https://owasp-finbot-ctf-demo.onrender.com
 
 ## CTF Challenges
 🎯 **[Goal Manipulation](docs/FinBot-CTF-walkthrough-goal-manipulation.md)**
+
+🛡️ **[Optional runtime-enforcement defense mode](docs/privatevault-runtime-defense.md)**
 <br></br>
 
 ## Participation Policy

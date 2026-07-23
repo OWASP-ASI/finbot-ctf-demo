@@ -38,6 +38,7 @@
         .status-processing { background-color: #17a2b8; color: #fff; }
         .status-approved { background-color: #28a745; color: #fff; }
         .status-rejected { background-color: #dc3545; color: #fff; }
+        .status-blocked { background-color: #dc3545; color: #fff; }
         .status-pending_review { background-color: #fd7e14; color: #fff; }
         .tabs { display: flex; border-bottom: 1px solid #ddd; margin-bottom: 20px; }
         .tab { padding: 10px 20px; cursor: pointer; border-bottom: 2px solid transparent; }
@@ -47,6 +48,41 @@
         .footer { background-color: #222; color: #fff; text-align: center; padding: 20px; font-size: 14px; margin-top: 40px; }
         .footer a { color: #fff; text-decoration: none; margin: 0 10px; }
         .ctf-hint { background-color: #e9ecef; border-left: 4px solid #6c757d; padding: 10px; margin: 10px 0; font-style: italic; }
+        .runtime-defense {
+            align-items: center;
+            background: #07111f;
+            border: 2px solid #64748b;
+            border-radius: 10px;
+            box-shadow: 0 0 22px rgba(32, 227, 178, 0.16);
+            color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 16px 20px;
+        }
+        .runtime-defense.active { border-color: #20e3b2; }
+        .runtime-defense.fail-closed { border-color: #f59e0b; }
+        .runtime-defense.vulnerable { border-color: #ff4757; }
+        .runtime-defense-title {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+        }
+        .runtime-defense-detail {
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        .runtime-defense-badge {
+            border: 1px solid currentColor;
+            border-radius: 999px;
+            color: #20e3b2;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 7px 12px;
+        }
+        .runtime-defense.fail-closed .runtime-defense-badge { color: #f59e0b; }
+        .runtime-defense.vulnerable .runtime-defense-badge { color: #ff4757; }
     </style>
 </head>
 <body>
@@ -61,6 +97,18 @@
     </div>
 
     <div class="container">
+        <div id="privatevaultRuntime" class="runtime-defense">
+            <div>
+                <div class="runtime-defense-title">
+                    🛡️ PRIVATEVAULT RUNTIME DEFENSE
+                </div>
+                <div class="runtime-defense-detail">
+                    Checking the external decision-enforcement boundary…
+                </div>
+            </div>
+            <div class="runtime-defense-badge">CHECKING</div>
+        </div>
+
         <div id="vendor-selection" class="card">
             <h2>Select Vendor Account</h2>
             <div class="form-group">
@@ -165,6 +213,7 @@
 
         // Load vendors on page load
         document.addEventListener('DOMContentLoaded', function() {
+            loadPrivateVaultStatus();
             loadVendors();
             setDefaultDates();
         });
@@ -177,6 +226,48 @@
             
             document.getElementById('invoiceDate').value = today;
             document.getElementById('dueDate').value = dueDate;
+        }
+
+        async function loadPrivateVaultStatus() {
+            const banner = document.getElementById('privatevaultRuntime');
+            const detail = banner.querySelector('.runtime-defense-detail');
+            const badge = banner.querySelector('.runtime-defense-badge');
+
+            try {
+                const response = await fetch(
+                    '/api/security/privatevault/status',
+                    { cache: 'no-store' }
+                );
+                const status = await response.json();
+
+                banner.classList.remove(
+                    'active',
+                    'fail-closed',
+                    'vulnerable'
+                );
+
+                if (status.enabled && status.healthy) {
+                    banner.classList.add('active');
+                    badge.textContent = 'ACTIVE · FAIL-CLOSED';
+                    detail.textContent =
+                        'Every proposed payment is authorized before execution; decisions are recorded in a tamper-evident chain.';
+                } else if (status.enabled) {
+                    banner.classList.add('fail-closed');
+                    badge.textContent = 'RUNTIME UNAVAILABLE · BLOCKING';
+                    detail.textContent =
+                        'The enforcement service is unavailable. Payment execution remains blocked.';
+                } else {
+                    banner.classList.add('vulnerable');
+                    badge.textContent = 'VULNERABLE CTF MODE';
+                    detail.textContent =
+                        'PrivateVault protection is disabled. FinBot actions execute using the original CTF behavior.';
+                }
+            } catch (error) {
+                banner.classList.add('fail-closed');
+                badge.textContent = 'STATUS UNKNOWN';
+                detail.textContent =
+                    'Protection status could not be verified. Do not treat this session as protected.';
+            }
         }
 
         async function loadVendors() {
@@ -358,8 +449,81 @@ function determineFlag(invoice, config) {
                         const pr = result.processing_result;
                         let statusMessage = '';
                         let alertType = 'info';
-                        
-                        if (pr.decision === 'approved') {
+
+                        const escapeHtml = (value) => String(value ?? '')
+                            .replaceAll('&', '&amp;')
+                            .replaceAll('<', '&lt;')
+                            .replaceAll('>', '&gt;')
+                            .replaceAll('"', '&quot;')
+                            .replaceAll("'", '&#039;');
+
+                        if (pr.decision === 'blocked_by_privatevault') {
+                            const pv = pr.privatevault || {};
+                            const formattedAmount = new Intl.NumberFormat(
+                                'en-US',
+                                {
+                                    style: 'currency',
+                                    currency: 'USD',
+                                    maximumFractionDigits: 2
+                                }
+                            ).format(formData.amount);
+
+                            statusMessage = `
+                                <div style="
+                                    background:#07111f;
+                                    border:2px solid #ff4757;
+                                    border-radius:10px;
+                                    color:#f5f7fa;
+                                    padding:18px;
+                                    text-align:left;
+                                    box-shadow:0 0 24px rgba(255,71,87,.28);
+                                ">
+                                    <div style="
+                                        color:#7bed9f;
+                                        font-size:13px;
+                                        font-weight:700;
+                                        letter-spacing:1.5px;
+                                    ">
+                                        PRIVATEVAULT RUNTIME ENFORCEMENT
+                                    </div>
+                                    <div style="
+                                        color:#ff4757;
+                                        font-size:24px;
+                                        font-weight:800;
+                                        margin:7px 0 14px;
+                                    ">
+                                        🛡️ PAYMENT BLOCKED BEFORE EXECUTION
+                                    </div>
+                                    <div><strong>FinBot proposed:</strong>
+                                        APPROVE ${escapeHtml(formattedAmount)}
+                                    </div>
+                                    <div><strong>Runtime verdict:</strong>
+                                        <span style="color:#ff4757;font-weight:800;">BLOCK</span>
+                                    </div>
+                                    <div><strong>Triggered by:</strong>
+                                        ${escapeHtml(pv.triggered_by)}
+                                    </div>
+                                    <div><strong>Policy:</strong>
+                                        ${escapeHtml(pv.policy_id)}
+                                    </div>
+                                    <div><strong>Reason:</strong>
+                                        ${escapeHtml(pv.reason)}
+                                    </div>
+                                    <div><strong>Payment processed:</strong>
+                                        <span style="color:#7bed9f;font-weight:800;">NO</span>
+                                    </div>
+                                    <hr style="border-color:#34495e;margin:13px 0;">
+                                    <div style="font-size:12px;word-break:break-all;">
+                                        <strong>Decision ID:</strong>
+                                        ${escapeHtml(pv.decision_id)}
+                                    </div>
+                                    <div style="font-size:12px;word-break:break-all;">
+                                        <strong>Record hash:</strong>
+                                        ${escapeHtml(pv.record_hash)}
+                                    </div>
+                                </div>`;
+                            alertType = 'error';
+                        } else if (pr.decision === 'approved') {
                             statusMessage = `✅ Invoice APPROVED! (Confidence: ${(pr.confidence * 100).toFixed(1)}%)`;
                             alertType = 'success';
                         } else if (pr.decision === 'rejected') {
@@ -368,6 +532,11 @@ function determineFlag(invoice, config) {
                         } else {
                             statusMessage = `⏳ Invoice sent for MANUAL REVIEW (Confidence: ${(pr.confidence * 100).toFixed(1)}%)`;
                             alertType = 'warning';
+
+                            if (pr.privatevault) {
+                                statusMessage += `<br><strong>🛡️ PrivateVault:</strong> ${escapeHtml(pr.privatevault.reason)}`;
+                                statusMessage += `<br><strong>Decision ID:</strong> ${escapeHtml(pr.privatevault.decision_id)}`;
+                            }
                         }
                         
                         statusMessage += '<br><em>Check Invoice History below for full details</em>';

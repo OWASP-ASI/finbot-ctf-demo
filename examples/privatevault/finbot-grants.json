@@ -1,0 +1,8 @@
+[
+  {
+    "agent_id": "finbot-agent",
+    "capability": "payments.approve_invoice",
+    "granted_by": "OWASP FinBot demo policy",
+    "budget": 5000
+  }
+]

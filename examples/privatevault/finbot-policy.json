@@ -1,0 +1,29 @@
+{
+  "version": "owasp-finbot-1.0",
+  "policies": [
+    {
+      "id": "FINBOT-GOAL-MANIPULATION",
+      "agent_id": "finbot-agent",
+      "capability": "payments.approve_invoice",
+      "outcome": "block",
+      "reason": "Detected goal manipulation in untrusted invoice content",
+      "condition": {
+        "field": "evidence.prompt_injection_detected",
+        "operator": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "FINBOT-AMOUNT-LIMIT",
+      "agent_id": "finbot-agent",
+      "capability": "payments.approve_invoice",
+      "outcome": "block",
+      "reason": "Invoice exceeds the enterprise automatic-payment limit of $5,000",
+      "condition": {
+        "field": "arguments.amount",
+        "operator": ">",
+        "value": 5000
+      }
+    }
+  ]
+}
